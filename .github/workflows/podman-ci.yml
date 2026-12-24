@@ -1,0 +1,43 @@
+
+name: Podman CI Workflow
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  podman-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install Podman
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y podman
+
+      - name: Check Podman Version
+        run: podman --version
+
+      - name: Build Image
+        run: |
+          podman build -t custom-nginx:latest .
+
+      - name: Verify Image
+        run: podman images
+
+      - name: Test Container
+        run: |
+          podman run -d --name nginx-test -p 8080:80 custom-nginx:latest
+          sleep 5
+          curl -f http://localhost:8080
+
+      - name: Cleanup
+        if: always()
+        run: podman rm -f nginx-test || true

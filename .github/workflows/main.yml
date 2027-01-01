@@ -8,7 +8,7 @@ on:
 
 jobs:
   docker:
-    runs-on: [self-hosted, linux, varad123]
+    runs-on: [self-hosted, linux, killer]
 
     steps:
       - name: Checkout Repository
